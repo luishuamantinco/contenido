@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampaignFlow - Gestión Integral</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #1f2937; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .modal-backdrop { backdrop-filter: blur(8px); }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-ring { animation: pulseRing 2s infinite; }
+        @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); } 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); } }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gray-900/80 backdrop-blur-md border-b border-gray-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">CampaignFlow</h1>
+                    <p class="text-xs text-gray-400">Gestión Integral de Contenidos y Medios</p>
+                </div>
+            </div>
+            <div id="reminderBadge" class="hidden items-center gap-2 bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 px-4 py-2 rounded-full text-sm font-medium">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+                </span>
+                <span id="reminderText">Recordatorio activo hoy</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Navigation Tabs -->
+        <div class="flex space-x-1 bg-gray-900/50 p-1 rounded-xl border border-gray-800 mb-8 w-fit overflow-x-auto">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-5 py-2.5 rounded-lg text-sm font-medium transition-all bg-indigo-600 text-white flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                Dashboard
+            </button>
+            <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-btn px-5 py-2.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800 flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                Calendario
+            </button>
+            <button onclick="switchTab('contents')" id="btn-contents" class="tab-btn px-5 py-2.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800 flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                Contenidos
+            </button>
+            <button onclick="switchTab('media')" id="btn-media" class="tab-btn px-5 py-2.5 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white hover:bg-gray-800 flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                Biblioteca de Medios
+            </button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content fade-in space-y-8">
+            <section class="relative rounded-2xl overflow-hidden bg-gradient-to-br from-gray-900 to-gray-950 border border-gray-800">
+                <div class="absolute inset-0 opacity-30">
+                    <img src="https://image.qwenlm.ai/public_source/68d768a4-c485-41e7-aa75-58bf4dafd31c/104ea2e1c-79db-4e2e-bb33-da2b34fa265a.png" alt="Dashboard" class="w-full h-full object-cover">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-r from-gray-950 via-gray-950/90 to-transparent"></div>
+                <div class="relative px-8 py-12 sm:py-16 max-w-2xl">
+                    <h2 class="text-3xl sm:text-4xl font-bold mb-3">Panel de Control</h2>
+                    <p class="text-gray-300 text-lg">Visualiza el rendimiento de tus campañas y el estado de tus contenidos en tiempo real.</p>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm text-gray-400">Alcance Total</span>
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </div>
+                    </div>
+                    <div id="kpiReach" class="text-2xl font-bold text-white">0</div>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm text-gray-400">Engagement</span>
+                        <div class="w-8 h-8 rounded-lg bg-pink-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        </div>
+                    </div>
+                    <div id="kpiEngagement" class="text-2xl font-bold text-white">0</div>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm text-gray-400">Clics Totales</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                        </div>
+                    </div>
+                    <div id="kpiClicks" class="text-2xl font-bold text-white">0</div>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm text-gray-400">Contenidos Activos</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                    </div>
+                    <div id="kpiActive" class="text-2xl font-bold text-white">0</div>
+                </div>
+            </section>
+
+            <section class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Rendimiento por Campaña</h3>
+                        <p class="text-sm text-gray-400">Comparativa de métricas clave</p>
+                    </div>
+                    <select id="chartMetric" onchange="renderDashboard()" class="bg-gray-800 border border-gray-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="reach">Alcance</option>
+                        <option value="engagement">Engagement</option>
+                        <option value="clicks">Clics</option>
+                    </select>
+                </div>
+                <div class="relative h-72 w-full">
+                    <canvas id="kpiChart"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- CALENDAR TAB -->
+        <div id="tab-calendar" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                    <div class="flex items-center gap-4">
+                        <button onclick="changeMonth(-1)" class="w-10 h-10 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <h3 id="calendarMonthLabel" class="text-xl font-bold text-white min-w-[200px] text-center capitalize"></h3>
+                        <button onclick="changeMonth(1)" class="w-10 h-10 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        <button onclick="goToToday()" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium px-3 py-1 rounded hover:bg-indigo-500/10 transition-colors">Hoy</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm text-gray-400">Filtrar campaña:</label>
+                        <select id="campaignFilter" onchange="applyFilter()" class="bg-gray-800 border border-gray-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todas las campañas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-2 mb-2">
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Lun</div>
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Mar</div>
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Mié</div>
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Jue</div>
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Vie</div>
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Sáb</div>
+                    <div class="text-center text-xs font-semibold text-gray-500 uppercase">Dom</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+            </div>
+        </div>
+
+        <!-- CONTENTS (KANBAN) TAB -->
+        <div id="tab-contents" class="tab-content hidden fade-in space-y-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Gestión de Contenidos</h2>
+                    <p class="text-sm text-gray-400">Organiza tus publicaciones por estado de ejecución</p>
+                </div>
+                <button onclick="openContentModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-lg font-medium shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Nuevo Contenido
+                </button>
+            </div>
+            <div id="kanban-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Kanban columns injected via JS -->
+            </div>
+        </div>
+
+        <!-- MEDIA LIBRARY TAB -->
+        <div id="tab-media" class="tab-content hidden fade-in space-y-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Biblioteca de Medios</h2>
+                    <p class="text-sm text-gray-400">Gestiona fotos y videos asociados a tus campañas y contenidos</p>
+                </div>
+                <button onclick="openMediaModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-lg font-medium shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Subir Medio
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4 flex-wrap bg-gray-900 border border-gray-800 rounded-xl p-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-400">Tipo:</span>
+                    <select id="mediaTypeFilter" onchange="renderMediaLibrary()" class="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Todos</option>
+                        <option value="image">Imágenes</option>
+                        <option value="video">Videos</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-400">Campaña:</span>
+                    <select id="mediaCampaignFilter" onchange="renderMediaLibrary()" class="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Todas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="mediaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Media items injected via JS -->
+            </div>
+            <div id="emptyMedia" class="hidden text-center py-16 text-gray-500 bg-gray-900/50 rounded-2xl border border-gray-800 border-dashed">
+                <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-lg font-medium">No hay medios en la biblioteca</p>
+                <p class="text-sm">Sube fotos o videos para comenzar a organizar tus activos</p>
+            </div>
+        </div>
+
+        <!-- CAMPAIGNS LIST (Always visible at bottom) -->
+        <section class="mt-12 bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Campañas</h3>
+                    <p class="text-sm text-gray-400">Gestiona el estado y la importancia de cada campaña</p>
+                </div>
+                <button onclick="openCampaignModal()" class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 border border-gray-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Nueva Campaña
+                </button>
+            </div>
+            <div id="campaignsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="emptyCampaigns" class="hidden text-center py-12 text-gray-500">
+                <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <p>No hay campañas registradas</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Campaign Modal -->
+    <div id="campaignModal" class="hidden fixed inset-0 z-50 modal-backdrop bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl max-w-md w-full fade-in max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <div class="flex items-center justify-between p-6 border-b border-gray-800 sticky top-0 bg-gray-900 z-10">
+                <h3 id="campaignModalTitle" class="text-lg font-bold text-white">Nueva Campaña</h3>
+                <button onclick="closeCampaignModal()" class="text-gray-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="campaignForm" onsubmit="saveCampaign(event)" class="p-6 space-y-5">
+                <input type="hidden" id="campaignId">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Nombre de la Campaña</label>
+                    <input type="text" id="campaignName" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Estado de la Campaña</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignStatus" value="Activa" checked class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 text-sm transition-all font-medium">🟢 Activa</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignStatus" value="Pausada" class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-yellow-500/20 peer-checked:border-yellow-500 peer-checked:text-yellow-300 text-sm transition-all font-medium">🟡 Pausada</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignStatus" value="Finalizada" class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-gray-500/20 peer-checked:border-gray-500 peer-checked:text-gray-300 text-sm transition-all font-medium">⚪ Finalizada</div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Color / Importancia</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignColor" value="#ef4444" class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-red-500/20 peer-checked:border-red-500 peer-checked:text-red-300 text-sm transition-all font-medium">🔴 Alta</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignColor" value="#f59e0b" class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-yellow-500/20 peer-checked:border-yellow-500 peer-checked:text-yellow-300 text-sm transition-all font-medium">🟡 Media</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignColor" value="#10b981" class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 text-sm transition-all font-medium">🟢 Baja</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="campaignColor" value="#6366f1" class="peer hidden">
+                            <div class="text-center py-2.5 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-indigo-500/20 peer-checked:border-indigo-500 peer-checked:text-indigo-300 text-sm transition-all font-medium">🔵 Normal</div>
+                        </label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Fecha Inicio</label>
+                        <input type="date" id="campaignStart" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Fecha Fin</label>
+                        <input type="date" id="campaignEnd" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeCampaignModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2.5 rounded-lg font-medium transition-colors">Cancelar</button>
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-4 py-2.5 rounded-lg font-medium shadow-lg shadow-indigo-500/20 transition-all">Guardar Campaña</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Content Modal -->
+    <div id="contentModal" class="hidden fixed inset-0 z-50 modal-backdrop bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto scrollbar-thin fade-in">
+            <div class="flex items-center justify-between p-6 border-b border-gray-800 sticky top-0 bg-gray-900 z-10">
+                <div>
+                    <h3 id="contentModalTitle" class="text-lg font-bold text-white">Nuevo Contenido</h3>
+                    <p id="contentModalDate" class="text-sm text-gray-400"></p>
+                </div>
+                <button onclick="closeContentModal()" class="text-gray-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="contentForm" onsubmit="saveContent(event)" class="p-6 space-y-4">
+                <input type="hidden" id="contentId">
+                <input type="hidden" id="contentDate">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Título</label>
+                    <input type="text" id="contentTitle" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Descripción</label>
+                    <textarea id="contentDescription" rows="2" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Plataforma</label>
+                        <select id="contentPlatform" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="LinkedIn">LinkedIn</option>
+                            <option value="Facebook">Facebook</option>
+                            <option value="Twitter">Twitter/X</option>
+                            <option value="YouTube">YouTube</option>
+                            <option value="Blog">Blog</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Campaña</label>
+                        <select id="contentCampaign" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Sin campaña</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Importancia del Contenido</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="contentImportance" value="Alta" class="peer hidden">
+                            <div class="text-center py-2 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-red-500/20 peer-checked:border-red-500 peer-checked:text-red-300 text-sm transition-all font-medium">🔴 Alta</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="contentImportance" value="Media" checked class="peer hidden">
+                            <div class="text-center py-2 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-yellow-500/20 peer-checked:border-yellow-500 peer-checked:text-yellow-300 text-sm transition-all font-medium">🟡 Media</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="contentImportance" value="Baja" class="peer hidden">
+                            <div class="text-center py-2 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-blue-500/20 peer-checked:border-blue-500 peer-checked:text-blue-300 text-sm transition-all font-medium">🔵 Baja</div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Estado</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer"><input type="radio" name="contentStatus" value="Programado" checked class="peer hidden"><div class="text-center py-2 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-blue-500/20 peer-checked:border-blue-500 peer-checked:text-blue-300 text-sm transition-all font-medium">Programado</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="contentStatus" value="Publicado" class="peer hidden"><div class="text-center py-2 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 text-sm transition-all font-medium">Publicado</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="contentStatus" value="Pendiente" class="peer hidden"><div class="text-center py-2 rounded-lg bg-gray-800 border border-gray-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-500 peer-checked:text-amber-300 text-sm transition-all font-medium">Pendiente</div></label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Alcance</label>
+                        <input type="number" id="contentReach" min="0" value="0" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Engagement</label>
+                        <input type="number" id="contentEngagement" min="0" value="0" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Clics</label>
+                        <input type="number" id="contentClicks" min="0" value="0" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeContentModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2.5 rounded-lg font-medium transition-colors">Cancelar</button>
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-4 py-2.5 rounded-lg font-medium shadow-lg shadow-indigo-500/20 transition-all">Guardar Contenido</button>
+                </div>
+            </form>
+
+            <div id="contentListSection" class="border-t border-gray-800 p-6 hidden">
+                <h4 class="text-sm font-semibold text-gray-400 uppercase mb-3">Otros contenidos en esta fecha</h4>
+                <div id="contentList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Media Modal -->
+    <div id="mediaModal" class="hidden fixed inset-0 z-50 modal-backdrop bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl max-w-md w-full fade-in">
+            <div class="flex items-center justify-between p-6 border-b border-gray-800">
+                <h3 class="text-lg font-bold text-white">Subir Nuevo Medio</h3>
+                <button onclick="closeMediaModal()" class="text-gray-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="mediaForm" onsubmit="saveMedia(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Título del archivo</label>
+                    <input type="text" id="mediaTitle" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1.5">Archivo (Imagen o Video)</label>
+                    <input type="file" id="mediaFile" accept="image/*,video/*" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <p class="text-xs text-gray-500 mt-1">Se convertirá a base64 para almacenamiento local. Se recomiendan archivos pequeños para la demo.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Campaña (Opcional)</label>
+                        <select id="mediaCampaign" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Ninguna</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1.5">Contenido (Opcional)</label>
+                        <select id="mediaContent" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Ninguno</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeMediaModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2.5 rounded-lg font-medium transition-colors">Cancelar</button>
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-4 py-2.5 rounded-lg font-medium shadow-lg shadow-indigo-500/20 transition-all">Subir Medio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Media Viewer Modal -->
+    <div id="mediaViewerModal" class="hidden fixed inset-0 z-50 modal-backdrop bg-black/90 flex items-center justify-center p-4">
+        <div class="relative max-w-5xl w-full max-h-[90vh] flex flex-col items-center fade-in">
+            <button onclick="closeMediaViewer()" class="absolute -top-12 right-0 text-white hover:text-gray-300 p-2 transition-colors">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div id="mediaViewerContent" class="w-full h-full flex items-center justify-center bg-gray-900 rounded-xl overflow-hidden border border-gray-800 shadow-2xl">
+                <!-- Content injected here -->
+            </div>
+            <div id="mediaViewerInfo" class="mt-4 text-center text-white px-4">
+                <!-- Title and info -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        const STORAGE_KEYS = { campaigns: 'cf_campaigns_v3', contents: 'cf_contents_v3', media: 'cf_media_v3' };
+        let campaignsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.campaigns)) || [];
+        let contentsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.contents)) || [];
+        let mediaData = JSON.parse(localStorage.getItem(STORAGE_KEYS.media)) || [];
+        let currentCalendarDate = new Date();
+        let currentFilterCampaign = 'all';
+        let kpiChartInstance = null;
+
+        // ==================== UTILS ====================
+        const saveData = () => {
+            try {
+                localStorage.setItem(STORAGE_KEYS.campaigns, JSON.stringify(campaignsData));
+                localStorage.setItem(STORAGE_KEYS.contents, JSON.stringify(contentsData));
+                localStorage.setItem(STORAGE_KEYS.media, JSON.stringify(mediaData));
+            } catch (e) {
+                alert('Error de almacenamiento: El archivo puede ser demasiado grande para localStorage.');
+            }
+        };
+
+        const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+
+        const formatDateISO = (dateObj) => {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        };
+
+        const formatDisplayDate = (dateObj) => {
+            return dateObj.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        };
+
+        const getPlatformIcon = (platform) => {
+            const icons = { 'Instagram': '📸', 'TikTok': '🎵', 'LinkedIn': '💼', 'Facebook': '', 'Twitter': '🐦', 'YouTube': '▶️', 'Blog': '' };
+            return icons[platform] || '📱';
+        };
+
+        // ==================== TABS ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-gray-400', 'hover:text-white', 'hover:bg-gray-800');
+            });
+            
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white');
+            activeBtn.classList.remove('text-gray-400', 'hover:text-white', 'hover:bg-gray-800');
+            
+            if (tabName === 'calendar') renderCalendar();
+            if (tabName === 'contents') renderKanban();
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'media') renderMediaLibrary();
+        }
+
+        // ==================== SEED DATA ====================
+        const seedData = () => {
+            if (campaignsData.length === 0) {
+                const today = new Date();
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                campaignsData = [
+                    { id: generateId(), name: 'Lanzamiento Producto', status: 'Activa', color: '#ef4444', startDate: formatDateISO(startOfMonth), endDate: formatDateISO(endOfMonth) },
+                    { id: generateId(), name: 'Campaña Verano', status: 'Pausada', color: '#f59e0b', startDate: formatDateISO(startOfMonth), endDate: formatDateISO(endOfMonth) }
+                ];
+                contentsData = [
+                    { id: generateId(), date: formatDateISO(new Date(today.getFullYear(), today.getMonth(), 10)), title: 'Post de lanzamiento', description: 'Anuncio del nuevo producto', platform: 'Instagram', campaignId: campaignsData[0].id, status: 'Publicado', importance: 'Alta', reach: 15000, engagement: 1200, clicks: 450 },
+                    { id: generateId(), date: formatDateISO(new Date(today.getFullYear(), today.getMonth(), 15)), title: 'Video TikTok', description: 'Tutorial rápido', platform: 'TikTok', campaignId: campaignsData[1].id, status: 'Programado', importance: 'Media', reach: 0, engagement: 0, clicks: 0 }
+                ];
+                saveData();
+            }
+        };
+
+        // ==================== CAMPAIGNS CRUD ====================
+        const openCampaignModal = (campaignId = null) => {
+            const form = document.getElementById('campaignForm');
+            form.reset();
+            document.getElementById('campaignId').value = '';
+            if (campaignId) {
+                const campaign = campaignsData.find(c => c.id === campaignId);
+                if (campaign) {
+                    document.getElementById('campaignModalTitle').textContent = 'Editar Campaña';
+                    document.getElementById('campaignId').value = campaign.id;
+                    document.getElementById('campaignName').value = campaign.name;
+                    document.getElementById('campaignStart').value = campaign.startDate;
+                    document.getElementById('campaignEnd').value = campaign.endDate;
+                    
+                    const statusRadio = document.querySelector(`input[name="campaignStatus"][value="${campaign.status || 'Activa'}"]`);
+                    if (statusRadio) statusRadio.checked = true;
+
+                    const colorRadio = document.querySelector(`input[name="campaignColor"][value="${campaign.color}"]`);
+                    if (colorRadio) colorRadio.checked = true;
+                }
+            } else {
+                document.getElementById('campaignModalTitle').textContent = 'Nueva Campaña';
+                const today = formatDateISO(new Date());
+                document.getElementById('campaignStart').value = today;
+                document.getElementById('campaignEnd').value = today;
+            }
+            document.getElementById('campaignModal').classList.remove('hidden');
+        };
+
+        const closeCampaignModal = () => {
+            document.getElementById('campaignModal').classList.add('hidden');
+        };
+
+        const saveCampaign = (event) => {
+            event.preventDefault();
+            const id = document.getElementById('campaignId').value;
+            const name = document.getElementById('campaignName').value.trim();
+            const status = document.querySelector('input[name="campaignStatus"]:checked').value;
+            const color = document.querySelector('input[name="campaignColor"]:checked').value;
+            const startDate = document.getElementById('campaignStart').value;
+            const endDate = document.getElementById('campaignEnd').value;
+
+            if (new Date(endDate) < new Date(startDate)) {
+                alert('La fecha de fin debe ser posterior a la de inicio');
+                return;
+            }
+
+            if (id) {
+                const idx = campaignsData.findIndex(c => c.id === id);
+                if (idx !== -1) campaignsData[idx] = { id, name, status, color, startDate, endDate };
+            } else {
+                campaignsData.push({ id: generateId(), name, status, color, startDate, endDate });
+            }
+            saveData();
+            closeCampaignModal();
+            renderAll();
+        };
+
+        const deleteCampaign = (campaignId) => {
+            if (!confirm('¿Eliminar esta campaña? Los contenidos y medios asociados quedarán sin campaña.')) return;
+            campaignsData = campaignsData.filter(c => c.id !== campaignId);
+            contentsData.forEach(ct => { if (ct.campaignId === campaignId) ct.campaignId = ''; });
+            mediaData.forEach(m => { if (m.campaignId === campaignId) m.campaignId = ''; });
+            saveData();
+            renderAll();
+        };
+
+        // ==================== CONTENTS CRUD ====================
+        const openContentModal = (dateStr = null, contentId = null) => {
+            const form = document.getElementById('contentForm');
+            form.reset();
+            document.getElementById('contentId').value = '';
+
+            const campaignSelect = document.getElementById('contentCampaign');
+            campaignSelect.innerHTML = '<option value="">Sin campaña</option>' + campaignsData.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            if (contentId) {
+                const content = contentsData.find(ct => ct.id === contentId);
+                if (content) {
+                    document.getElementById('contentModalTitle').textContent = 'Editar Contenido';
+                    document.getElementById('contentId').value = content.id;
+                    document.getElementById('contentDate').value = content.date;
+                    document.getElementById('contentTitle').value = content.title;
+                    document.getElementById('contentDescription').value = content.description;
+                    document.getElementById('contentPlatform').value = content.platform;
+                    document.getElementById('contentCampaign').value = content.campaignId;
+                    
+                    const statusRadio = document.querySelector(`input[name="contentStatus"][value="${content.status}"]`);
+                    if (statusRadio) statusRadio.checked = true;
+                    
+                    const impRadio = document.querySelector(`input[name="contentImportance"][value="${content.importance || 'Media'}"]`);
+                    if (impRadio) impRadio.checked = true;
+
+                    document.getElementById('contentReach').value = content.reach;
+                    document.getElementById('contentEngagement').value = content.engagement;
+                    document.getElementById('contentClicks').value = content.clicks;
+                    document.getElementById('contentModalDate').textContent = new Date(content.date + 'T00:00:00').toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                }
+            } else {
+                document.getElementById('contentModalTitle').textContent = 'Nuevo Contenido';
+                const targetDate = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+                document.getElementById('contentDate').value = formatDateISO(targetDate);
+                document.getElementById('contentModalDate').textContent = formatDisplayDate(targetDate);
+            }
+            document.getElementById('contentModal').classList.remove('hidden');
+            renderContentList();
+        };
+
+        const closeContentModal = () => {
+            document.getElementById('contentModal').classList.add('hidden');
+        };
+
+        const saveContent = (event) => {
+            event.preventDefault();
+            const id = document.getElementById('contentId').value;
+            const date = document.getElementById('contentDate').value;
+            const title = document.getElementById('contentTitle').value.trim();
+            const description = document.getElementById('contentDescription').value.trim();
+            const platform = document.getElementById('contentPlatform').value;
+            const campaignId = document.getElementById('contentCampaign').value;
+            const status = document.querySelector('input[name="contentStatus"]:checked').value;
+            const importance = document.querySelector('input[name="contentImportance"]:checked').value;
+            const reach = parseInt(document.getElementById('contentReach').value) || 0;
+            const engagement = parseInt(document.getElementById('contentEngagement').value) || 0;
+            const clicks = parseInt(document.getElementById('contentClicks').value) || 0;
+
+            const contentObj = { id: id || generateId(), date, title, description, platform, campaignId, status, importance, reach, engagement, clicks };
+
+            if (id) {
+                const idx = contentsData.findIndex(ct => ct.id === id);
+                if (idx !== -1) contentsData[idx] = contentObj;
+            } else {
+                contentsData.push(contentObj);
+            }
+            saveData();
+            renderAll();
+            renderContentList();
+        };
+
+        const deleteContent = (contentId) => {
+            if (!confirm('¿Eliminar este contenido?')) return;
+            contentsData = contentsData.filter(ct => ct.id !== contentId);
+            mediaData.forEach(m => { if (m.contentId === contentId) m.contentId = ''; });
+            saveData();
+            renderAll();
+            renderContentList();
+        };
+
+        const renderContentList = () => {
+            const dateStr = document.getElementById('contentDate').value;
+            const list = document.getElementById('contentList');
+            const section = document.getElementById('contentListSection');
+
+            if (!dateStr) { section.classList.add('hidden'); return; }
+            
+            const currentId = document.getElementById('contentId').value;
+            const dayContents = contentsData.filter(ct => ct.date === dateStr && ct.id !== currentId);
+            
+            if (dayContents.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            
+            section.classList.remove('hidden');
+            list.innerHTML = dayContents.map(ct => {
+                const campaign = campaignsData.find(c => c.id === ct.campaignId);
+                return `
+                    <div class="bg-gray-800/50 border border-gray-700 rounded-lg p-3 flex items-start gap-3">
+                        <div class="w-2 h-2 rounded-full mt-2 flex-shrink-0" style="background-color: ${campaign ? campaign.color : '#6b7280'}"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                <span class="font-medium text-white text-sm">${ct.title}</span>
+                                <span class="text-xs px-2 py-0.5 rounded border ${ct.importance === 'Alta' ? 'bg-red-500/20 text-red-300 border-red-500/30' : ct.importance === 'Media' ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' : 'bg-blue-500/20 text-blue-300 border-blue-500/30'}">${ct.importance}</span>
+                            </div>
+                            <div class="text-xs text-gray-400">${getPlatformIcon(ct.platform)} ${ct.platform}</div>
+                        </div>
+                        <button onclick="deleteContent('${ct.id}')" class="p-1.5 rounded hover:bg-red-500/20 text-gray-400 hover:text-red-400 flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== KANBAN VIEW ====================
+        const renderKanban = () => {
+            const statuses = ['Pendiente', 'Programado', 'Publicado'];
+            const container = document.getElementById('kanban-container');
+            
+            container.innerHTML = statuses.map(status => {
+                const items = contentsData.filter(ct => ct.status === status);
+                const statusColor = status === 'Pendiente' ? 'bg-amber-500' : status === 'Programado' ? 'bg-blue-500' : 'bg-emerald-500';
+                
+                return `
+                    <div class="bg-gray-900/50 rounded-xl p-4 border border-gray-800 flex flex-col h-full min-h-[500px]">
+                        <h3 class="font-bold text-white mb-4 flex items-center gap-2 sticky top-0 bg-gray-900/50 py-2 z-10">
+                            <span class="w-2.5 h-2.5 rounded-full ${statusColor}"></span>
+                            ${status}
+                            <span class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full ml-auto">${items.length}</span>
+                        </h3>
+                        <div class="space-y-3 flex-1 overflow-y-auto scrollbar-thin pr-1">
+                            ${items.map(ct => {
+                                const campaign = campaignsData.find(c => c.id === ct.campaignId);
+                                const impBorder = ct.importance === 'Alta' ? 'border-l-red-500' : ct.importance === 'Media' ? 'border-l-yellow-500' : 'border-l-blue-500';
+                                const impBadge = ct.importance === 'Alta' ? 'bg-red-500/20 text-red-300' : ct.importance === 'Media' ? 'bg-yellow-500/20 text-yellow-300' : 'bg-blue-500/20 text-blue-300';
+                                return `
+                                    <div onclick="openContentModal('${ct.date}', '${ct.id}')" class="bg-gray-800 border-l-4 ${impBorder} border-gray-700 rounded-r-lg p-3 cursor-pointer hover:bg-gray-750 hover:shadow-lg transition-all group">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${impBadge} uppercase tracking-wider">${ct.importance}</span>
+                                            <button onclick="event.stopPropagation(); deleteContent('${ct.id}')" class="text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            </button>
+                                        </div>
+                                        <h4 class="text-sm font-semibold text-white mb-2 line-clamp-2">${ct.title}</h4>
+                                        <div class="flex items-center gap-2 text-xs text-gray-400 mb-2">
+                                            <span>${getPlatformIcon(ct.platform)} ${ct.platform}</span>
+                                            <span class="text-gray-600">•</span>
+                                            <span>${new Date(ct.date + 'T00:00:00').toLocaleDateString('es-ES', {day:'numeric', month:'short'})}</span>
+                                        </div>
+                                        ${campaign ? `
+                                            <div class="flex items-center gap-1.5 mt-2 pt-2 border-t border-gray-700/50">
+                                                <div class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: ${campaign.color}"></div>
+                                                <span class="text-xs text-gray-300 truncate">${campaign.name}</span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                            ${items.length === 0 ? '<div class="text-center text-gray-600 text-sm py-8 border-2 border-dashed border-gray-800 rounded-lg">Sin contenidos</div>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== MEDIA LIBRARY CRUD ====================
+        const openMediaModal = () => {
+            document.getElementById('mediaForm').reset();
+            const campSelect = document.getElementById('mediaCampaign');
+            campSelect.innerHTML = '<option value="">Ninguna</option>' + campaignsData.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            
+            const contSelect = document.getElementById('mediaContent');
+            contSelect.innerHTML = '<option value="">Ninguno</option>' + contentsData.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+            
+            document.getElementById('mediaModal').classList.remove('hidden');
+        };
+
+        const closeMediaModal = () => {
+            document.getElementById('mediaModal').classList.add('hidden');
+        };
+
+        const saveMedia = (event) => {
+            event.preventDefault();
+            const title = document.getElementById('mediaTitle').value.trim();
+            const fileInput = document.getElementById('mediaFile');
+            const campaignId = document.getElementById('mediaCampaign').value;
+            const contentId = document.getElementById('mediaContent').value;
+
+            if (fileInput.files.length === 0) return;
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const mediaObj = {
+                    id: generateId(),
+                    title: title,
+                    type: file.type.startsWith('video') ? 'video' : 'image',
+                    url: e.target.result,
+                    campaignId: campaignId || null,
+                    contentId: contentId || null,
+                    dateAdded: new Date().toISOString()
+                };
+                
+                mediaData.push(mediaObj);
+                saveData();
+                closeMediaModal();
+                renderMediaLibrary();
+                renderAll();
+            };
+            
+            reader.readAsDataURL(file);
+        };
+
+        const deleteMedia = (mediaId) => {
+            if (!confirm('¿Eliminar este archivo de la biblioteca?')) return;
+            mediaData = mediaData.filter(m => m.id !== mediaId);
+            saveData();
+            renderMediaLibrary();
+        };
+
+        const openMediaViewer = (mediaId) => {
+            const media = mediaData.find(m => m.id === mediaId);
+            if (!media) return;
+
+            const contentDiv = document.getElementById('mediaViewerContent');
+            const infoDiv = document.getElementById('mediaViewerInfo');
+            
+            if (media.type === 'video') {
+                contentDiv.innerHTML = `<video src="${media.url}" controls autoplay class="max-w-full max-h-[70vh] rounded-lg shadow-2xl"></video>`;
+            } else {
+                contentDiv.innerHTML = `<img src="${media.url}" class="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl">`;
+            }
+
+            const campaign = campaignsData.find(c => c.id === media.campaignId);
+            const content = contentsData.find(c => c.id === media.contentId);
+
+            infoDiv.innerHTML = `
+                <h3 class="text-xl font-bold mb-2">${media.title}</h3>
+                <div class="flex items-center justify-center gap-4 text-sm text-gray-400 flex-wrap">
+                    ${campaign ? `<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: ${campaign.color}"></span> ${campaign.name}</span>` : ''}
+                    ${content ? `<span class="flex items-center gap-1">📄 ${content.title}</span>` : ''}
+                    ${!campaign && !content ? '<span>Sin asignar</span>' : ''}
+                </div>
+            `;
+
+            document.getElementById('mediaViewerModal').classList.remove('hidden');
+        };
+
+        const closeMediaViewer = () => {
+            document.getElementById('mediaViewerModal').classList.add('hidden');
+            document.getElementById('mediaViewerContent').innerHTML = ''; // Stop video playback
+        };
+
+        const renderMediaLibrary = () => {
+            const grid = document.getElementById('mediaGrid');
+            const emptyMsg = document.getElementById('emptyMedia');
+            const typeFilter = document.getElementById('mediaTypeFilter').value;
+            const campFilter = document.getElementById('mediaCampaignFilter').value;
+
+            const campFilterSelect = document.getElementById('mediaCampaignFilter');
+            const currentCampVal = campFilterSelect.value;
+            campFilterSelect.innerHTML = '<option value="all">Todas</option>' + campaignsData.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            if (campaignsData.find(c => c.id === currentCampVal)) campFilterSelect.value = currentCampVal;
+
+            let filteredMedia = mediaData;
+            if (typeFilter !== 'all') {
+                filteredMedia = filteredMedia.filter(m => m.type === typeFilter);
+            }
+            if (campFilter !== 'all') {
+                filteredMedia = filteredMedia.filter(m => m.campaignId === campFilter);
+            }
+
+            if (filteredMedia.length === 0) {
+                grid.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            grid.innerHTML = filteredMedia.map(m => {
+                const campaign = campaignsData.find(c => c.id === m.campaignId);
+                const content = contentsData.find(c => c.id === m.contentId);
+                
+                return `
+                    <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 group hover:border-gray-600 transition-all">
+                        <div class="aspect-video bg-gray-900 flex items-center justify-center relative overflow-hidden cursor-pointer" onclick="openMediaViewer('${m.id}')">
+                            ${m.type === 'video' 
+                                ? `<video src="${m.url}" class="w-full h-full object-cover" muted></video>` 
+                                : `<img src="${m.url}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                            }
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:bg-white/30 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    Ver medio
+                                </span>
+                            </div>
+                            <div class="absolute top-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-1 rounded uppercase flex items-center gap-1">
+                                ${m.type === 'video' ? '🎬' : '🖼️'} ${m.type === 'video' ? 'Video' : 'Imagen'}
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-medium text-white text-sm truncate mb-2" title="${m.title}">${m.title}</h4>
+                            <div class="space-y-1">
+                                ${campaign ? `
+                                    <div class="flex items-center gap-2 text-xs text-gray-400">
+                                        <div class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: ${campaign.color}"></div>
+                                        <span class="truncate">${campaign.name}</span>
+                                    </div>
+                                ` : ''}
+                                ${content ? `
+                                    <div class="flex items-center gap-2 text-xs text-gray-400">
+                                        <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <span class="truncate">${content.title}</span>
+                                    </div>
+                                ` : ''}
+                                ${!campaign && !content ? '<span class="text-xs text-gray-500">Sin asignar</span>' : ''}
+                            </div>
+                            <div class="mt-3 flex justify-end">
+                                <button onclick="event.stopPropagation(); deleteMedia('${m.id}')" class="text-xs text-red-400 hover:text-red-300 flex items-center gap-1 px-2 py-1 rounded hover:bg-red-500/10 transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== CALENDAR ====================
+        const changeMonth = (delta) => {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+            renderCalendar();
+        };
+
+        const goToToday = () => {
+            currentCalendarDate = new Date();
+            renderCalendar();
+        };
+
+        const applyFilter = () => {
+            currentFilterCampaign = document.getElementById('campaignFilter').value;
+            renderCalendar();
+        };
+
+        const renderCalendar = () => {
+            const grid = document.getElementById('calendarGrid');
+            const monthLabel = document.getElementById('calendarMonthLabel');
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+
+            monthLabel.textContent = currentCalendarDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            let startDayOfWeek = firstDay.getDay() - 1;
+            if (startDayOfWeek < 0) startDayOfWeek = 6;
+
+            const today = new Date();
+            const todayStr = formatDateISO(today);
+
+            let html = '';
+            for (let i = 0; i < startDayOfWeek; i++) {
+                html += '<div class="aspect-square"></div>';
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month, day);
+                const dateStr = formatDateISO(dateObj);
+                const isToday = dateStr === todayStr;
+
+                let dayContents = contentsData.filter(ct => ct.date === dateStr);
+                if (currentFilterCampaign !== 'all') {
+                    dayContents = dayContents.filter(ct => ct.campaignId === currentFilterCampaign);
+                }
+
+                const activeCampaigns = campaignsData.filter(c => {
+                    if (currentFilterCampaign !== 'all' && c.id !== currentFilterCampaign) return false;
+                    return c.status === 'Activa' && c.startDate <= dateStr && c.endDate >= dateStr;
+                });
+
+                const hasContent = dayContents.length > 0;
+                const hasCampaign = activeCampaigns.length > 0;
+
+                let bgClass = 'bg-gray-800/30 hover:bg-gray-800/60';
+                if (isToday) bgClass = 'bg-indigo-500/10 hover:bg-indigo-500/20 border-indigo-500/50';
+
+                let contentsHtml = '';
+                if (hasContent) {
+                    contentsHtml = `<div class="space-y-1 mt-1 overflow-y-auto scrollbar-thin max-h-[80px]">`;
+                    dayContents.forEach(ct => {
+                        const campaign = campaignsData.find(c => c.id === ct.campaignId);
+                        const impColor = ct.importance === 'Alta' ? 'bg-red-500/20 text-red-200 border-red-500/50' : 
+                                         ct.importance === 'Media' ? 'bg-yellow-500/20 text-yellow-200 border-yellow-500/50' : 
+                                         'bg-blue-500/20 text-blue-200 border-blue-500/50';
+                        
+                        contentsHtml += `
+                            <div onclick="event.stopPropagation(); openContentModal('${dateStr}', '${ct.id}')" 
+                                 class="text-[10px] sm:text-xs p-1 rounded border-l-2 ${impColor} cursor-pointer hover:brightness-125 transition-all truncate flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background-color: ${campaign ? campaign.color : '#6b7280'}"></span>
+                                <span class="truncate hidden sm:inline">${ct.title}</span>
+                                <span class="sm:hidden truncate">${ct.title.substring(0, 8)}..</span>
+                            </div>
+                        `;
+                    });
+                    contentsHtml += `</div>`;
+                }
+
+                let statusBadge = '';
+                if (hasCampaign && !hasContent) {
+                    statusBadge = `<div class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-purple-400" title="Campaña activa"></div>`;
+                }
+
+                html += `
+                    <button onclick="openContentModal('${dateStr}')" class="aspect-square ${bgClass} border border-gray-800 rounded-lg p-1.5 sm:p-2 flex flex-col items-start justify-start transition-all relative group ${isToday ? 'pulse-ring' : ''}">
+                        ${statusBadge}
+                        <span class="text-xs sm:text-sm font-medium ${isToday ? 'text-indigo-300' : 'text-gray-300'} mb-1">${day}</span>
+                        ${contentsHtml}
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = html;
+        };
+
+        // ==================== DASHBOARD ====================
+        const renderDashboard = () => {
+            const totalReach = contentsData.reduce((sum, ct) => sum + (ct.reach || 0), 0);
+            const totalEngagement = contentsData.reduce((sum, ct) => sum + (ct.engagement || 0), 0);
+            const totalClicks = contentsData.reduce((sum, ct) => sum + (ct.clicks || 0), 0);
+            const activeContents = contentsData.filter(ct => ct.status !== 'Pendiente').length;
+
+            document.getElementById('kpiReach').textContent = totalReach.toLocaleString('es-ES');
+            document.getElementById('kpiEngagement').textContent = totalEngagement.toLocaleString('es-ES');
+            document.getElementById('kpiClicks').textContent = totalClicks.toLocaleString('es-ES');
+            document.getElementById('kpiActive').textContent = activeContents;
+
+            const metric = document.getElementById('chartMetric').value;
+            const campaignLabels = campaignsData.length > 0 ? campaignsData.map(c => c.name) : ['Sin datos'];
+            const campaignColors = campaignsData.length > 0 ? campaignsData.map(c => c.color) : ['#6b7280'];
+            const metricData = campaignsData.map(c => {
+                return contentsData.filter(ct => ct.campaignId === c.id).reduce((sum, ct) => sum + (ct[metric] || 0), 0);
+            });
+
+            const ctx = document.getElementById('kpiChart').getContext('2d');
+            if (kpiChartInstance) kpiChartInstance.destroy();
+
+            kpiChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: campaignLabels,
+                    datasets: [{
+                        label: metric.charAt(0).toUpperCase() + metric.slice(1),
+                        data: metricData,
+                        backgroundColor: campaignColors.map(c => c + '99'),
+                        borderColor: campaignColors,
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1f2937',
+                            titleColor: '#f3f4f6',
+                            bodyColor: '#d1d5db',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#374151', drawBorder: false },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        };
+
+        // ==================== REMINDERS ====================
+        const updateReminders = () => {
+            const today = new Date();
+            const todayStr = formatDateISO(today);
+            const badge = document.getElementById('reminderBadge');
+            const text = document.getElementById('reminderText');
+
+            const todayContents = contentsData.filter(ct => ct.date === todayStr);
+            const activeCampaigns = campaignsData.filter(c => c.status === 'Activa' && c.startDate <= todayStr && c.endDate >= todayStr);
+
+            const scheduledToday = todayContents.filter(ct => ct.status === 'Programado').length;
+            const pendingToday = todayContents.filter(ct => ct.status === 'Pendiente').length;
+
+            let messages = [];
+            if (scheduledToday > 0) messages.push(`${scheduledToday} contenido(s) programado(s) para hoy`);
+            if (pendingToday > 0) messages.push(`${pendingToday} pendiente(s)`);
+            if (activeCampaigns.length > 0 && todayContents.length === 0) messages.push(`${activeCampaigns.length} campaña(s) activa(s)`);
+
+            if (messages.length > 0) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                text.textContent = messages[0];
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        };
+
+        // ==================== CAMPAIGNS LIST ====================
+        const renderCampaignsList = () => {
+            const list = document.getElementById('campaignsList');
+            const emptyMsg = document.getElementById('emptyCampaigns');
+
+            if (campaignsData.length === 0) {
+                list.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            list.innerHTML = campaignsData.map(c => {
+                const contentCount = contentsData.filter(ct => ct.campaignId === c.id).length;
+                const impText = c.color === '#ef4444' ? 'Alta' : c.color === '#f59e0b' ? 'Media' : c.color === '#10b981' ? 'Baja' : 'Normal';
+                const impColor = c.color === '#ef4444' ? 'text-red-300' : c.color === '#f59e0b' ? 'text-yellow-300' : c.color === '#10b981' ? 'text-emerald-300' : 'text-indigo-300';
+                
+                const statusColors = {
+                    'Activa': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                    'Pausada': 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+                    'Finalizada': 'bg-gray-500/20 text-gray-300 border-gray-500/30'
+                };
+
+                return `
+                    <div class="bg-gray-800/50 border border-gray-700 rounded-xl p-4 hover:border-gray-600 transition-colors">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full" style="background-color: ${c.color}"></div>
+                                <h4 class="font-semibold text-white">${c.name}</h4>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-xs px-2 py-0.5 rounded border ${statusColors[c.status] || statusColors['Finalizada']}">${c.status}</span>
+                                <span class="text-[10px] font-bold ${impColor} uppercase">${impText}</span>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-400 mb-3">
+                            ${new Date(c.startDate + 'T00:00:00').toLocaleDateString('es-ES')} → ${new Date(c.endDate + 'T00:00:00').toLocaleDateString('es-ES')}
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">${contentCount} contenido(s)</span>
+                            <div class="flex gap-1">
+                                <button onclick="openCampaignModal('${c.id}')" class="p-1.5 rounded hover:bg-gray-700 text-gray-400 hover:text-white">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </button>
+                                <button onclick="deleteCampaign('${c.id}')" class="p-1.5 rounded hover:bg-red-500/20 text-gray-400 hover:text-red-400">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== FILTER DROPDOWN ====================
+        const updateFilterDropdown = () => {
+            const select = document.getElementById('campaignFilter');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="all">Todas las campañas</option>' + campaignsData.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            if (campaignsData.find(c => c.id === currentValue)) select.value = currentValue;
+        };
+
+        // ==================== RENDER ALL ====================
+        const renderAll = () => {
+            updateFilterDropdown();
+            renderCalendar();
+            renderDashboard();
+            renderCampaignsList();
+            renderKanban();
+            updateReminders();
+        };
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            seedData();
+            renderAll();
+        });
+
+        document.getElementById('campaignModal').addEventListener('click', (e) => { if (e.target.id === 'campaignModal') closeCampaignModal(); });
+        document.getElementById('contentModal').addEventListener('click', (e) => { if (e.target.id === 'contentModal') closeContentModal(); });
+        document.getElementById('mediaModal').addEventListener('click', (e) => { if (e.target.id === 'mediaModal') closeMediaModal(); });
+        document.getElementById('mediaViewerModal').addEventListener('click', (e) => { if (e.target.id === 'mediaViewerModal') closeMediaViewer(); });
+    </script>
+</body>
+</html>
+
